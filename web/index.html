@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zelda Remade</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101218;
+    --panel: #1a2030;
+    --line: #2c3548;
+    --text: #e8edf7;
+    --muted: #8b96ab;
+    --accent: #5b9dff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 system-ui, sans-serif;
+  }
+  main {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+  }
+  h1 { margin: 0; font-size: 1.35rem; font-weight: 650; }
+  p { margin: 0; color: var(--muted); text-align: center; }
+  canvas {
+    display: none;
+    background: #000;
+    width: min(1024px, 100%);
+    height: auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    outline: none;
+  }
+  canvas.on { display: block; }
+  button {
+    appearance: none;
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 18px;
+    background: var(--accent);
+    color: #081018;
+    font: 650 15px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button[disabled] { opacity: 0.45; cursor: default; }
+  #status { min-height: 1.4em; color: var(--muted); font-size: 13px; }
+  #status.err { color: #ff8b8b; }
+  #start[hidden], #hint[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Zelda Remade</h1>
+  <p id="hint">Arrow keys move. 1 switches to the SNES music, 2 to the NES music. Esc quits.</p>
+  <canvas id="canvas" class="emscripten" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+  <button type="button" id="start" disabled>Loading…</button>
+  <div id="status">Loading the interpreter…</div>
+</main>
+<script>
+const ASSETS = [
+  "ZeldaR.dcb",
+  "images/link.fpg",
+  "images/overworld.fpg",
+  "sounds/overworld_nes_intro.ogg",
+  "sounds/overworld_nes_loop.ogg",
+  "sounds/overworld_snes_intro.ogg",
+  "sounds/overworld_snes_loop.ogg"
+];
+
+const canvas = document.getElementById("canvas");
+const start = document.getElementById("start");
+const statusEl = document.getElementById("status");
+const hint = document.getElementById("hint");
+let assetsReady = false;
+
+function setStatus(text, err) {
+  statusEl.textContent = text || "";
+  statusEl.className = err ? "err" : "";
+}
+
+function mkdirp(path) {
+  const parts = path.split("/").filter(Boolean);
+  let acc = "";
+  for (const part of parts) {
+    acc += "/" + part;
+    try { FS.mkdir(acc); } catch (e) { /* exists */ }
+  }
+}
+
+function writeFile(path, data) {
+  const slash = path.lastIndexOf("/");
+  if (slash > 0) mkdirp(path.slice(0, slash));
+  FS.writeFile("/" + path, data);
+}
+
+async function loadAssets() {
+  for (const path of ASSETS) {
+    setStatus("Loading " + path + "…");
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(path + " (" + res.status + ")");
+    writeFile(path, new Uint8Array(await res.arrayBuffer()));
+  }
+  assetsReady = true;
+  start.disabled = false;
+  start.textContent = "Play";
+  setStatus("Ready.");
+}
+
+var Module = {
+  canvas: canvas,
+  noInitialRun: true,
+  print: (...args) => console.log(...args),
+  printErr: (...args) => console.error(...args),
+  onRuntimeInitialized() {
+    loadAssets().catch((err) => {
+      setStatus(err && err.message ? err.message : String(err), true);
+    });
+  }
+};
+
+start.addEventListener("click", () => {
+  if (!assetsReady) return;
+  start.hidden = true;
+  hint.hidden = true;
+  document.querySelector("h1").hidden = true;
+  canvas.classList.add("on");
+  canvas.focus();
+  setStatus("");
+  try {
+    FS.chdir("/");
+    const ret = Module.callMain(["ZeldaR.dcb"]);
+    Promise.resolve(ret).then((code) => {
+      if (code) setStatus("The game exited (" + code + ").", true);
+    }).catch((err) => {
+      setStatus(err && err.message ? err.message : String(err), true);
+    });
+  } catch (err) {
+    setStatus(err && err.message ? err.message : String(err), true);
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (!canvas.classList.contains("on")) return;
+  const k = e.key;
+  if (k === "Enter" || k === " " || k === "Tab" || k.startsWith("Arrow") ||
+      k === "Backspace" || k === "Escape")
+    e.preventDefault();
+});
+canvas.addEventListener("pointerdown", () => canvas.focus());
+</script>
+<script src="bgdi.js"></script>
+</body>
+</html>
