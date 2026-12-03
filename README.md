@@ -38,13 +38,25 @@ Para ambos casos eres libre de hacer lo que quieras con los archivos, **aunque a
 
 ## Requerimientos para ejecutar el código fuente
 
-El juego se compila con [BennuGD64](https://github.com/humbertodias/BennuGD64):
+El juego se compila con [BennuGD64](https://github.com/humbertodias/BennuGD64).
+
+macOS y Linux:
 
 ```shell
 brew install humbertodias/tap/bennugd64
 make
 make run
 ```
+
+Windows, con [Scoop](https://scoop.sh/):
+
+```shell
+scoop bucket add humbertodias https://github.com/humbertodias/homebrew-tap
+scoop install humbertodias/bennugd64
+controles_window.bat
+```
+
+`controles_window.bat` ejecuta `bgdc -o ZeldaR.dcb ZeldaR.prg` y después `bgdi ZeldaR.dcb`.
 
 `make web` prepara la versión para el navegador. `make web-serve` la publica en local.
 
