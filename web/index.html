@@ -154,10 +154,17 @@ start.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !canvas.classList.contains("on")) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  location.reload();
+}, true);
+
+window.addEventListener("keydown", (e) => {
   if (!canvas.classList.contains("on")) return;
   const k = e.key;
   if (k === "Enter" || k === " " || k === "Tab" || k.startsWith("Arrow") ||
-      k === "Backspace" || k === "Escape")
+      k === "Backspace")
     e.preventDefault();
 });
 canvas.addEventListener("pointerdown", () => canvas.focus());
