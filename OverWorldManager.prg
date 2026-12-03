@@ -53,7 +53,7 @@ BEGIN
 	
 	/* Se asigna la canción loop y parte el tema normal */
 	id_m_loop = id_m_overworld_nes_loop;
-	//play_song(id_m_overworld_nes_intro,0);
+	play_song(id_m_overworld_nes_intro,0);
 
 	/* Carga el mapa inicial */
 	id_mapa_actual = overWorld(x,y,mapa_actual);
@@ -62,7 +62,7 @@ BEGIN
 		
 		/* Si la intro deja de sonar comienza la parte loopeable */
 		IF(!is_playing_song())
-			//play_song(id_m_loop,-1);
+			play_song(id_m_loop,-1);
 		END
 		
 		/* Permite cambiar entre el song de nes a snes y viceversa */
