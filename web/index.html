@@ -78,6 +78,8 @@ const ASSETS = [
   "sounds/overworld_snes_loop.ogg"
 ];
 
+var cacheBust = "?v" + Date.now();
+
 const canvas = document.getElementById("canvas");
 const start = document.getElementById("start");
 const statusEl = document.getElementById("status");
@@ -107,7 +109,7 @@ function writeFile(path, data) {
 async function loadAssets() {
   for (const path of ASSETS) {
     setStatus("Loading " + path + "…");
-    const res = await fetch(path);
+    const res = await fetch(path + cacheBust);
     if (!res.ok) throw new Error(path + " (" + res.status + ")");
     writeFile(path, new Uint8Array(await res.arrayBuffer()));
   }
@@ -120,6 +122,7 @@ async function loadAssets() {
 var Module = {
   canvas: canvas,
   noInitialRun: true,
+  locateFile(path) { return path + cacheBust; },
   print: (...args) => console.log(...args),
   printErr: (...args) => console.error(...args),
   onRuntimeInitialized() {
@@ -159,6 +162,8 @@ window.addEventListener("keydown", (e) => {
 });
 canvas.addEventListener("pointerdown", () => canvas.focus());
 </script>
-<script src="bgdi.js"></script>
+<script>
+document.body.appendChild(Object.assign(document.createElement("script"), { src: "bgdi.js" + cacheBust }));
+</script>
 </body>
 </html>
