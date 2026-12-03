@@ -7,8 +7,7 @@
  * Main()
  *
  * Hace llamado de los siguientes .prg:
- *	- import.prg : donde se encuentran los mod necesarios
- *	- include.prg : donde se encuentran .prg de procesos generales
+ *	- Grafico.prg : procesos generales de gráficos
  *
  * Datos Generales del programa:
  *	- El Z más "profundo" o mas "atras" es 200
@@ -19,7 +18,14 @@
  */
 /***********************************************************************/
 
-include "DLL/import.prg";
+import "mod_key";
+import "mod_video";
+import "mod_proc";
+import "mod_map";
+import "mod_draw";
+import "mod_wm";
+import "mod_sound";
+import "mod_text";
 
 /* ------------------------------ Variables Globales ----------------------------- */
 GLOBAL
@@ -74,7 +80,7 @@ DECLARE PROCESS link(x,y)
 END
 /* ---------------------------- Fin Variables Globales --------------------------- */
 
-include "DLL/include.prg";
+include "Grafico.prg";
 include "OverWorldManager.prg";
 include "MCR(Z).prg";
 include "Link.prg";
