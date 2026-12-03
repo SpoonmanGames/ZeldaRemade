@@ -28,6 +28,11 @@ PRIVATE
 	byte velocidad_animacion;
 	byte graph_inicial = 010;
 	byte graph_final = 010;
+	int ir_arriba;
+	int ir_abajo;
+	int ir_izq;
+	int ir_der;
+	int sombrero;
 BEGIN
 	
 	/* Se protege del SIGNAL S_KILL */
@@ -51,15 +56,38 @@ BEGIN
 		SWITCH(_cambiando_mapa)
 			/* Case 0: link se puede mover sin problemas  */
 			CASE 0:
+				/* Mismo criterio que joystick.prg: setas, eixo 0/1 e hat 0. */
+				ir_arriba = key(_UP);
+				ir_abajo = key(_DOWN);
+				ir_izq = key(_LEFT);
+				ir_der = key(_RIGHT);
+				IF(joy_numjoysticks() > 0)
+					IF(joy_numaxes(0) > 0)
+						IF(joy_getaxis(0, 0) < -16384) ir_izq = 1; END
+						IF(joy_getaxis(0, 0) > 16384) ir_der = 1; END
+					END
+					IF(joy_numaxes(0) > 1)
+						IF(joy_getaxis(0, 1) < -16384) ir_arriba = 1; END
+						IF(joy_getaxis(0, 1) > 16384) ir_abajo = 1; END
+					END
+					IF(joy_numhats(0) > 0)
+						sombrero = joy_gethat(0, 0);
+						IF(sombrero BAND JOY_HAT_UP) ir_arriba = 1; END
+						IF(sombrero BAND JOY_HAT_DOWN) ir_abajo = 1; END
+						IF(sombrero BAND JOY_HAT_LEFT) ir_izq = 1; END
+						IF(sombrero BAND JOY_HAT_RIGHT) ir_der = 1; END
+					END
+				END
+
 				/* Si link se mueve hacia abajo y esta en posicion estandar o abajo previamente */
-				IF(key(_DOWN) AND (orientacion==4 OR orientacion==0))
+				IF(ir_abajo AND (orientacion==4 OR orientacion==0))
 					/* No hay flags y su orientacion es hacia abajo */
 					flags=0;
 					orientacion = 0;
 					velocidad_animacion = 2;
 					
 					/* Normalmente ... */
-					IF(!key(_UP))
+					IF(!ir_arriba)
 						avanzar(300,MOVER_ABAJO,_file_durezas,_mapa_durezas);
 						graph_inicial = 010;
 						graph_final = 021;				
@@ -71,63 +99,63 @@ BEGIN
 					END
 					
 					/* Si se mueve hacia la izq avanzara hacia la izquierda en menor velocidad */
-					IF(key(_LEFT))
+					IF(ir_izq)
 						avanzar(200,MOVER_IZQ,_file_durezas,_mapa_durezas);
 					END
 					/* Si se mueve hacia la der se movera hacia la derecha en menor velocidad, pero si
 					   presiona izquierda el personaje se movera hacia la izquierda */
-					IF(key(_RIGHT))
-						IF(!key(_LEFT))
+					IF(ir_der)
+						IF(!ir_izq)
 							avanzar(200,MOVER_DER,_file_durezas,_mapa_durezas);
 						END
 					END
-				ELIF(key(_UP) AND (orientacion==4 OR orientacion==1))
+				ELIF(ir_arriba AND (orientacion==4 OR orientacion==1))
 					flags=0;
 					orientacion = 1;
 					velocidad_animacion = 2;
 					graph_inicial = 030;
 					graph_final = 041;
 					
-					IF(!key(_DOWN) OR key(_DOWN))
+					IF(!ir_abajo OR ir_abajo)
 						avanzar(300,MOVER_ARRIBA,_file_durezas,_mapa_durezas);
 					END
 					
-					IF(key(_LEFT))
+					IF(ir_izq)
 						avanzar(200,MOVER_IZQ,_file_durezas,_mapa_durezas);
 					END			
-					IF(key(_RIGHT))
-						IF(!key(_LEFT))
+					IF(ir_der)
+						IF(!ir_izq)
 							avanzar(200,MOVER_DER,_file_durezas,_mapa_durezas);
 						END
 					END
 					
-				ELIF(key(_LEFT) AND (orientacion==4 OR orientacion==2))
+				ELIF(ir_izq AND (orientacion==4 OR orientacion==2))
 					flags=1;
 					orientacion = 2;
 					velocidad_animacion = 3;
 					graph_inicial = 050;
 					graph_final = 061;
 					
-					IF(!key(_RIGHT) OR key(_RIGHT))
+					IF(!ir_der OR ir_der)
 						avanzar(300,MOVER_IZQ,_file_durezas,_mapa_durezas);
 					END
 					
-					IF(key(_UP))
+					IF(ir_arriba)
 						avanzar(200,MOVER_ARRIBA,_file_durezas,_mapa_durezas);
 					END
-					IF(key(_DOWN))
-						IF(!key(_UP))
+					IF(ir_abajo)
+						IF(!ir_arriba)
 							avanzar(200,MOVER_ABAJO,_file_durezas,_mapa_durezas);
 						END
 					END
 					
-				ELIF(key(_RIGHT) AND (orientacion==4 OR orientacion==3))
+				ELIF(ir_der AND (orientacion==4 OR orientacion==3))
 					orientacion = 3;
 					velocidad_animacion = 3;
 					graph_inicial = 050;
 					graph_final = 061;
 					
-					IF(!key(_LEFT))
+					IF(!ir_izq)
 						flags=0;
 						avanzar(300,MOVER_DER,_file_durezas,_mapa_durezas);
 					ELSE
@@ -135,11 +163,11 @@ BEGIN
 						avanzar(300,MOVER_IZQ,_file_durezas,_mapa_durezas);
 					END				
 					
-					IF(key(_UP))
+					IF(ir_arriba)
 						avanzar(200,MOVER_ARRIBA,_file_durezas,_mapa_durezas);
 					END
-					IF(key(_DOWN))
-						IF(!key(_UP))
+					IF(ir_abajo)
+						IF(!ir_arriba)
 							avanzar(200,MOVER_ABAJO,_file_durezas,_mapa_durezas);
 						END
 					END

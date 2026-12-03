@@ -19,6 +19,7 @@
 /***********************************************************************/
 
 import "mod_key";
+import "mod_joy";
 import "mod_video";
 import "mod_proc";
 import "mod_map";
