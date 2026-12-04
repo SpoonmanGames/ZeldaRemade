@@ -76,7 +76,7 @@ switch: ZeldaR.dcb images/overworld.fpg images/link.fpg sounds/overworld_nes_int
 	fi; \
 	test -f $$src/repack.py || { echo "BennuGD64 $$tag switch archive has no repack.py"; exit 1; }; \
 	mkdir -p switch; \
-	python3 $$src/repack.py $$src/bennugd64.nro -o $(SWITCH_NRO) --title "Zelda Remade" --dcb ZeldaR.dcb images sounds
+	python3 $$src/repack.py $$src/bennugd64.nro images sounds -o $(SWITCH_NRO) --title "Zelda Remade" --dcb ZeldaR.dcb
 
 clean:
 	rm -rf $(CACHE) $(SWITCH_CACHE)
