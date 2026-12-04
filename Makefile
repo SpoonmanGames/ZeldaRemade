@@ -12,7 +12,11 @@ URL := https://github.com/humbertodias/BennuGD64/releases/download/$(VERSION)/$(
 
 PRG := ZeldaR.prg OverWorldManager.prg OverWorldAnimaciones.prg MCR(Z).prg Link.prg Grafico.prg
 
-.PHONY: all dcb run web web-serve clean
+SWITCH_CACHE := build/bennugd-switch
+SWITCH_NRO := switch/bennugd64.nro
+SWITCH_RELEASES := https://github.com/humbertodias/BennuGD64/releases
+
+.PHONY: all dcb run web web-serve switch clean
 
 all: dcb
 
@@ -54,6 +58,27 @@ web-serve: web
 	@test -f web/index.html && test -f web/bgdi.js && test -f web/bgdi.wasm && test -f web/ZeldaR.dcb || { echo "run make web first"; exit 1; }
 	python3 -m http.server -d web $(WEB_PORT)
 
+switch: ZeldaR.dcb images/overworld.fpg images/link.fpg sounds/overworld_nes_intro.ogg sounds/overworld_nes_loop.ogg sounds/overworld_snes_intro.ogg sounds/overworld_snes_loop.ogg
+	mkdir -p $(SWITCH_CACHE)
+	url=$$(curl -fsSL -o /dev/null -w '%{url_effective}' $(SWITCH_RELEASES)/latest); \
+	tag=$${url##*/}; \
+	test -n "$$tag" && test "$$tag" != "latest" || { echo "could not resolve the latest BennuGD64 release"; exit 1; }; \
+	echo "BennuGD64 $$tag"; \
+	zip=$(SWITCH_CACHE)/bennugd64-$$tag-switch-aarch64-static.zip; \
+	src=$(SWITCH_CACHE)/bennugd64-$$tag-switch-aarch64-static; \
+	if [ ! -f $$zip ]; then \
+		curl -fL --retry 3 -o $$zip.partial $(SWITCH_RELEASES)/download/$$tag/bennugd64-$$tag-switch-aarch64-static.zip; \
+		mv $$zip.partial $$zip; \
+	fi; \
+	if [ ! -f $$src/bennugd64.nro ] || [ ! -f $$src/repack.py ]; then \
+		rm -rf $$src; \
+		unzip -qo $$zip -d $(SWITCH_CACHE); \
+	fi; \
+	test -f $$src/repack.py || { echo "BennuGD64 $$tag switch archive has no repack.py"; exit 1; }; \
+	mkdir -p switch; \
+	python3 $$src/repack.py $$src/bennugd64.nro -o $(SWITCH_NRO) --title "Zelda Remade" --dcb ZeldaR.dcb images sounds
+
 clean:
-	rm -rf $(CACHE)
+	rm -rf $(CACHE) $(SWITCH_CACHE)
 	rm -rf web/bgdi.js web/bgdi.wasm web/bgdi.data web/ZeldaR.dcb web/images web/sounds web/.assets.stamp
+	rm -f $(SWITCH_NRO)

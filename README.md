@@ -25,7 +25,7 @@ Los controles y menú son iguales al test por lo que se recomienda revisar la [F
 
 # Plataformas
 
-El juego corre con [BennuGD64](https://github.com/humbertodias/BennuGD64) y en el navegador.
+El juego corre con [BennuGD64](https://github.com/humbertodias/BennuGD64), en el navegador y en Nintendo Switch.
 
 # Bajar el código fuente
 
@@ -59,6 +59,8 @@ controles_window.bat
 `controles_window.bat` ejecuta `bgdc -o ZeldaR.dcb ZeldaR.prg` y después `bgdi ZeldaR.dcb`.
 
 `make web` prepara la versión para el navegador. `make web-serve` la publica en local.
+
+`make switch` baja la última release de BennuGD64 para Nintendo Switch, compila `ZeldaR.dcb` y genera `switch/bennugd64.nro` con el juego dentro. Hace falta `bgdc` (el mismo de `make`) y Python 3. Copia ese `.nro` a `sdmc:/switch/` y ábrelo desde el Homebrew Menu. Si ya existe `sdmc:/switch/bennugd64/main.dcb`, el Switch usa ese archivo en lugar del juego dentro del `.nro`; bórralo para volver al que va embebido.
 
 ![Spoonman Logo](http://www.spoonmangames.cl/images/sp-logo.png)
 
