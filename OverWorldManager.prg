@@ -53,7 +53,7 @@ BEGIN
 	
 	/* Se asigna la canción loop y parte el tema normal */
 	id_m_loop = id_m_overworld_nes_loop;
-	//play_song(id_m_overworld_nes_intro,0);
+	play_song(id_m_overworld_nes_intro,0);
 
 	/* Carga el mapa inicial */
 	id_mapa_actual = overWorld(x,y,mapa_actual);
@@ -62,7 +62,7 @@ BEGIN
 		
 		/* Si la intro deja de sonar comienza la parte loopeable */
 		IF(!is_playing_song())
-			//play_song(id_m_loop,-1);
+			play_song(id_m_loop,-1);
 		END
 		
 		/* Permite cambiar entre el song de nes a snes y viceversa */
@@ -77,7 +77,7 @@ BEGIN
 		END
 	
 		/* Se revisa la posicion de link para determinar en que direccion se debe cambiar el mapa */
-		IF(((_id_link.x/_id_link.resolution)+19>=_limite_der) AND _id_link.orientacion==3) /** Link avanzo hacia el mapa a la derecha **/
+		IF(((_id_link.x/_id_link.resolution)+19>=_limite_der) AND _id_link.orientacion==3 AND overWorldExiste(mapa_actual+10)) /** Link avanzo hacia el mapa a la derecha **/
 			
 			/* Se suma una coordenada en x */
 			mapa_actual += 10;
@@ -112,7 +112,7 @@ BEGIN
 			/* Se actualizan las ID */
 			id_mapa_actual = id_mapa_siguiente;
 			
-		ELIF(((_id_link.x/_id_link.resolution)-18<=0) AND _id_link.orientacion==2)  /** Link avanzo hacia el mapa a la izquierda **/
+		ELIF(((_id_link.x/_id_link.resolution)-18<=0) AND _id_link.orientacion==2 AND overWorldExiste(mapa_actual-10))  /** Link avanzo hacia el mapa a la izquierda **/
 		
 			/* Se resta una coordenada en x */
 			mapa_actual -= 10;
@@ -141,7 +141,7 @@ BEGIN
 
 			id_mapa_actual = id_mapa_siguiente;
 			
-		ELIF((((_id_link.y/_id_link.resolution)-49)<=0) AND _id_link.orientacion==1) /** Link avanzo hacia el mapa arriba **/
+		ELIF((((_id_link.y/_id_link.resolution)-49)<=0) AND _id_link.orientacion==1 AND overWorldExiste(mapa_actual-1)) /** Link avanzo hacia el mapa arriba **/
 		
 			/* Se resta una coordenada en y */
 			mapa_actual -= 1;
@@ -170,7 +170,7 @@ BEGIN
 
 			id_mapa_actual = id_mapa_siguiente;
 			
-		ELIF((_id_link.y/_id_link.resolution)>=_limite_inf AND _id_link.orientacion==0) /** Link avanzo hacia el mapa abajo **/
+		ELIF((_id_link.y/_id_link.resolution)>=_limite_inf AND _id_link.orientacion==0 AND overWorldExiste(mapa_actual+1)) /** Link avanzo hacia el mapa abajo **/
 		
 			/* Se suma una coordenada en y */
 			mapa_actual += 1;
@@ -259,6 +259,15 @@ BEGIN
 			RETURN overWorld_087(x,y);
 		END
 	END
+	RETURN 0;
+END
+
+FUNCTION int overWorldExiste(byte mapa_actual)
+BEGIN
+	IF(mapa_actual==055 OR mapa_actual==056 OR mapa_actual==057 OR mapa_actual==065 OR mapa_actual==066 OR mapa_actual==067 OR mapa_actual==075 OR mapa_actual==076 OR mapa_actual==077 OR mapa_actual==085 OR mapa_actual==086 OR mapa_actual==087)
+		RETURN 1;
+	END
+	RETURN 0;
 END
 /***************************/
 

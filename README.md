@@ -25,7 +25,7 @@ Los controles y menú son iguales al test por lo que se recomienda revisar la [F
 
 # Plataformas
 
-El juego corre actualmente en Windows 7, 8, 8.1 y Linux, aunque solo se incluye el ejecutable para windows.
+El juego corre con [BennuGD64](https://github.com/humbertodias/BennuGD64), en el navegador y en Nintendo Switch.
 
 # Bajar el código fuente
 
@@ -38,14 +38,29 @@ Para ambos casos eres libre de hacer lo que quieras con los archivos, **aunque a
 
 ## Requerimientos para ejecutar el código fuente
 
-El juego está hecho en [BennuGD](http://www.bennugd.org/) por lo que para trabajar bien con todos los elementos de este repositorio te recomendamos:
+El juego se compila con [BennuGD64](https://github.com/humbertodias/BennuGD64).
 
-![BennuGD](http://forum.bennugd.org/logo.jpg "BennugGD")
+macOS y Linux:
 
-* [Instalar BennuGD](http://www.bennugd.org/es/node/30).
-* [Instalar BennuPack](http://bennupack.blogspot.com/).
+```shell
+brew install humbertodias/tap/bennugd64
+make
+make run
+```
 
-Si quieres usar este proyecto para aprender o experimentar, pero no sabes BennuGD te recomiendo visitar la excelente [Comunidad de BennuGD](http://forum.bennugd.org/) donde podrás aprender de todo y sí, tanto el lenguaje como la comunidad es de lengua española.
+Windows, con [Scoop](https://scoop.sh/):
+
+```shell
+scoop bucket add humbertodias https://github.com/humbertodias/homebrew-tap
+scoop install humbertodias/bennugd64
+controles_window.bat
+```
+
+`controles_window.bat` ejecuta `bgdc -o ZeldaR.dcb ZeldaR.prg` y después `bgdi ZeldaR.dcb`.
+
+`make web` prepara la versión para el navegador. `make web-serve` la publica en local.
+
+`make switch` baja la última release de BennuGD64 para Nintendo Switch, compila `ZeldaR.dcb` y genera `switch/bennugd64.nro` con el juego dentro. Hace falta `bgdc` (el mismo de `make`) y Python 3. Copia ese `.nro` a `sdmc:/switch/` y ábrelo desde el Homebrew Menu. Si ya existe `sdmc:/switch/bennugd64/main.dcb`, el Switch usa ese archivo en lugar del juego dentro del `.nro`; bórralo para volver al que va embebido.
 
 ![Spoonman Logo](http://www.spoonmangames.cl/images/sp-logo.png)
 

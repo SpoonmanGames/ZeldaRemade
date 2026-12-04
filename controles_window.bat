@@ -1,7 +1,7 @@
 @echo off
 
-DLL\bgdc.exe ZeldaR.prg
+bgdc -o ZeldaR.dcb ZeldaR.prg
 
 pause
 
-DLL\bgdi.exe ZeldaR.dcb
+bgdi ZeldaR.dcb
